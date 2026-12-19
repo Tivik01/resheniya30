@@ -10,7 +10,7 @@
 <div class="hero"><div><h2>Финансовая картина</h2><p id="periodLabel">Все операции</p></div><div class="actions"><button class="btn secondary" onclick="exportWorkbook()">Скачать Excel</button><button class="btn secondary" onclick="exportBackup()">Резервная копия</button><label class="btn secondary" for="backupFile">Восстановить копию</label><input id="backupFile" type="file" accept=".json,application/json" class="hide" onchange="restoreBackup(event)"></div></div>
 <section class="card"><div class="section-title"><h3>Добавить операцию</h3><span>Ручной или умный ввод</span></div><div class="tabs"><button class="tab active" id="manualTab" onclick="switchTab('manual')">Вручную</button><button class="tab" id="smartTab" onclick="switchTab('smart')">Текстом</button></div>
 <div id="manualForm"><div class="tabs"><button class="tab active" id="expenseTab" onclick="setType('expense')">Расход</button><button class="tab" id="incomeTab" onclick="setType('income')">Доход</button></div><div class="row"><div class="field"><label>Дата</label><input id="txDate" type="date"></div><div class="field"><label>Сумма, ₽</label><input id="txAmount" type="number" min="1" step="1" placeholder="5000"></div></div><div class="field"><label>Категория</label><select id="txCategory"></select></div><div class="field"><label>Комментарий</label><input id="txDescription" placeholder="Например: объект на улице Ленина"></div><button class="btn" style="width:100%" onclick="saveManual()">Сохранить операцию</button></div>
-<div id="smartForm" class="hide"><button type="button" class="btn" id="voiceBtn" style="width:100%;margin:2px 0 12px;background:#d5ff9a" onclick="startVoiceInput()">🎙 Голосовой ввод</button><div id="voiceStatus" class="foot" aria-live="polite"></div><div class="smart-type-tabs"><button type="button" class="smart-type-btn" id="smartExpenseBtn" onclick="setSmartType('expense')">Расход</button><button type="button" class="smart-type-btn" id="smartIncomeBtn" onclick="setSmartType('income')">Доход</button></div><div class="field"><label>Напишите одной строкой</label><textarea id="smartText" rows="4" placeholder="19.12.2026 зарплаты 22 000, реклама 5 000, бензин 3 500"></textarea></div><button class="btn" style="width:100%" onclick="parseText()">Разобрать запись</button><div id="smartPreview"></div><button id="saveParsed" class="btn hide" style="width:100%;margin-top:8px" onclick="saveParsed()">Подтвердить и сохранить</button><div class="foot">Система предложит категории и суммы. Перед сохранением проверьте каждую строку.</div></div></section>
+<div id="smartForm" class="hide"><div class="smart-type-tabs"><button type="button" class="smart-type-btn" id="smartExpenseBtn" onclick="setSmartType('expense')">Расход</button><button type="button" class="smart-type-btn" id="smartIncomeBtn" onclick="setSmartType('income')">Доход</button></div><div class="field"><label>Напишите одной строкой</label><textarea id="smartText" rows="4" placeholder="19.12.2026 зарплаты 22 000, реклама 5 000, бензин 3 500"></textarea></div><button class="btn" style="width:100%" onclick="parseText()">Разобрать запись</button><div id="smartPreview"></div><button id="saveParsed" class="btn hide" style="width:100%;margin-top:8px" onclick="saveParsed()">Подтвердить и сохранить</button><div class="foot">Система предложит категории и суммы. Перед сохранением проверьте каждую строку.</div></div></section>
 <div class="filters"><select id="period" onchange="load()"><option value="month">Этот месяц</option><option value="year">Этот год</option><option value="all">Всё время</option><option value="custom">Период вручную</option></select><input id="fromDate" type="date" class="hide" onchange="load()"><input id="toDate" type="date" class="hide" onchange="load()"></div>
 <section class="grid"><div class="card metric"><small>Доходы</small><strong id="incomeTotal">0 ₽</strong><em>За выбранный период</em></div><div class="card metric"><small>Расходы</small><strong id="expenseTotal">0 ₽</strong><em>За выбранный период</em></div><div class="card metric profit"><small>Остаток / разница</small><strong id="profitTotal">0 ₽</strong><em>Доходы минус расходы</em></div><div class="card metric"><small>Операций</small><strong id="countTotal">0</strong><em>Записей в учёте</em></div></section>
 <section class="card" style="margin-top:14px"><div class="section-title"><h3>Сводка по дням за месяц</h3><span id="dailyMonthLabel">Доходы и расходы</span></div><div class="filters" style="margin-bottom:10px"><select id="dailyMonthSelect" aria-label="Выбрать месяц" onchange="loadDailyMonth()"></select><select id="dailyYearSelect" aria-label="Выбрать год" onchange="loadDailyMonth()"></select></div><div class="daily-wrap" id="dailyTable"><div class="empty">Загрузка...</div></div></section>
@@ -43,48 +43,7 @@ function fillCats(){const a=type==="income"?incomeCats:expenseCats;document.getE
 function setSmartType(t){smartTypeOverride=smartTypeOverride===t?null:t;document.getElementById("smartExpenseBtn").classList.toggle("active",smartTypeOverride==="expense");document.getElementById("smartIncomeBtn").classList.toggle("active",smartTypeOverride==="income");if(parsed.length)parseText()}
 function switchTab(t){document.getElementById("manualForm").classList.toggle("hide",t!=="manual");document.getElementById("smartForm").classList.toggle("hide",t!=="smart");document.getElementById("manualTab").classList.toggle("active",t==="manual");document.getElementById("smartTab").classList.toggle("active",t==="smart")}
 async function saveManual(){const x={date:document.getElementById("txDate").value,type,category:document.getElementById("txCategory").value,amount:Number(document.getElementById("txAmount").value),description:document.getElementById("txDescription").value};if(!x.date||!x.amount){alert("Укажите дату и сумму");return}try{await api("/api/transactions","POST",x);document.getElementById("txAmount").value="";document.getElementById("txDescription").value="";await load();alert("Операция сохранена")}catch(e){alert(e.message)}}
-let voiceRecognition=null,voiceFinalText="";
-function startVoiceInput(){
- const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
- const button=document.getElementById("voiceBtn"),status=document.getElementById("voiceStatus");
- if(!SpeechRecognition){status.textContent="Распознавание речи недоступно в этом браузере. Попробуйте открыть приложение в Safari и разрешить доступ к микрофону.";return}
- if(voiceRecognition){voiceRecognition.stop();return}
- try{
-  voiceRecognition=new SpeechRecognition();
-  voiceRecognition.lang="ru-RU";
-  voiceRecognition.continuous=true;
-  voiceRecognition.interimResults=true;
-  voiceFinalText="";
-  button.textContent="■ Остановить запись";
-  button.style.background="#ffb5a9";
-  status.textContent="Слушаю… Говорите по-русски. Нажмите «Остановить запись», когда закончите.";
-  voiceRecognition.onresult=e=>{
-   let interim="";
-   for(let i=e.resultIndex;i<e.results.length;i++){
-    const phrase=e.results[i][0].transcript.trim();
-    if(e.results[i].isFinal){voiceFinalText+=(voiceFinalText?" ":"")+phrase}
-    else interim+=(interim?" ":"")+phrase;
-   }
-   status.textContent="Распознано: "+(voiceFinalText+(interim?" "+interim:""));
-  };
-  voiceRecognition.onerror=e=>{
-   const messages={notallowed:"Нет доступа к микрофону. Разрешите его для сайта в настройках браузера.","no-speech":"Речь не обнаружена. Попробуйте ещё раз.","audio-capture":"Не удалось получить доступ к микрофону.",network:"Ошибка распознавания речи или соединения."};
-   status.textContent=messages[e.error]||("Ошибка распознавания: "+e.error);
-  };
-  voiceRecognition.onend=()=>{
-   voiceRecognition=null;
-   button.textContent="🎙 Голосовой ввод";
-   button.style.background="#d5ff9a";
-   if(voiceFinalText.trim()){
-    const area=document.getElementById("smartText");
-    area.value=(area.value.trim()?area.value.trim()+"\n":"")+voiceFinalText.trim();
-    parseText();
-    status.textContent="Готово! Проверьте распознанный текст и операции ниже.";
-   }else if(!status.textContent.startsWith("Нет доступа")&&!status.textContent.startsWith("Речь не обнаружена")&&!status.textContent.startsWith("Не удалось")&&!status.textContent.startsWith("Ошибка"))status.textContent="Ничего не распознано. Попробуйте ещё раз.";
-  };
-  voiceRecognition.start();
- }catch(e){voiceRecognition=null;button.textContent="🎙 Голосовой ввод";button.style.background="#d5ff9a";status.textContent="Не удалось запустить микрофон: "+e.message}
-}
+
 function parseText(){
  const raw=document.getElementById("smartText").value.trim();
  if(!raw){document.getElementById("smartPreview").innerHTML="";document.getElementById("saveParsed").classList.add("hide");return}
