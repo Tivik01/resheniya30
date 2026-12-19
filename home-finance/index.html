@@ -69,3 +69,4 @@ async function exportWorkbook(){try{const XLSX=await loadXlsx(),all=await getAll
 document.getElementById("txDate").value=today();document.getElementById("pinInput").addEventListener("keydown",e=>{if(e.key==="Enter")login()});const remembered=sessionStorage.getItem("r30homepin");if(remembered){document.getElementById("pinInput").value=remembered;login()}
 </script>
 </body></html>
+<!-- Separate Cloudflare Pages deployment for home finance. -->
