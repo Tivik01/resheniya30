@@ -68,7 +68,7 @@ function startVoiceInput(){
    status.textContent="Распознано: "+(voiceFinalText+(interim?" "+interim:""));
   };
   voiceRecognition.onerror=e=>{
-   const messages={notallowed:"Нет доступа к микрофону. Разрешите его для сайта в настройках браузера.",no-speech:"Речь не обнаружена. Попробуйте ещё раз.",audio-capture:"Не удалось получить доступ к микрофону.",network:"Ошибка распознавания речи или соединения."};
+   const messages={notallowed:"Нет доступа к микрофону. Разрешите его для сайта в настройках браузера.","no-speech":"Речь не обнаружена. Попробуйте ещё раз.","audio-capture":"Не удалось получить доступ к микрофону.",network:"Ошибка распознавания речи или соединения."};
    status.textContent=messages[e.error]||("Ошибка распознавания: "+e.error);
   };
   voiceRecognition.onend=()=>{
