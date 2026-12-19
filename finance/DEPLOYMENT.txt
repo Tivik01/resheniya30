@@ -1,0 +1,4 @@
+Решения 30 — Финансы
+Отдельный Cloudflare Pages проект: resheniya30-finance.pages.dev
+Корень публикации: /finance
+Основной интерфейс: index.html
