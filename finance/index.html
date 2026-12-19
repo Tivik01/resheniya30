@@ -56,6 +56,13 @@ function parseText(){
  const incomeRules=[["Покос",/покос|кошен/i],["Спил деревьев",/спил дерев|валка дерев|обрезка дерев/i],["Вывоз мусора",/вывоз мусор|вывез мусор/i],["Зачистка участков",/зачист|расчистк участ/i],["Корчевание пней",/корчев|пни|пней/i],["Опрыскивание",/опрыскив/i],["Покраска",/покраск/i],["Вывоз",/вывоз/i],["Спил",/спил/i]];
  for(const chunk of chunks){
   let text=chunk, date=today();
+  const relativeDate=text.match(/(?:^|\\s)(сегодня|вчера|позавчера|завтра|послезавтра)(?=\\s|$)/i);
+  if(relativeDate){
+   const offset={"сегодня":0,"вчера":-1,"позавчера":-2,"завтра":1,"послезавтра":2}[relativeDate[1].toLowerCase()];
+   const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+offset);
+   date=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+   text=text.replace(relativeDate[0]," ").trim();
+  }
   const dm=text.match(/(?:^|\s)(\d{1,2})[.\/-](\d{1,2})(?:[.\/-](\d{2,4}))?(?=\s|$)/);
   if(dm){
    const day=Number(dm[1]),month=Number(dm[2]),yr=dm[3]?Number(dm[3]):new Date().getFullYear(),year=String(yr).length===2?2000+yr:yr;
