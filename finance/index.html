@@ -64,6 +64,15 @@ function parseText(){
    date=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
    text=text.replace(relativeDate[0]," ").trim();
   }
+  const monthYear=text.match(/(?:^|\s)(январ(?:ь|я|е|ю|ём|ем)|феврал(?:ь|я|е|ю|ём|ем)|март(?:а|е|у|ом)?|апрел(?:ь|я|е|ю|ём|ем)|ма(?:й|я|е|ю|ем)|июн(?:ь|я|е|ю|ем)|июл(?:ь|я|е|ю|ем)|август(?:а|е|ом)?|сентябр(?:ь|я|е|ю|ём|ем)|октябр(?:ь|я|е|ю|ём|ем)|ноябр(?:ь|я|е|ю|ём|ем)|декабр(?:ь|я|е|ю|ём|ем))(?:\s+(?:две\s+тысячи|две\s+тыщи))?\s+(20\d{2}|\d{2})(?:\s*г(?:од)?а?)?(?=\s|$)/i);
+  if(monthYear){
+   const monthNames={январ:1,феврал:2,март:3,апрел:4,ма:5,июн:6,июл:7,август:8,сентябр:9,октябр:10,ноябр:11,декабр:12};
+   const monthWord=monthYear[1].toLowerCase();
+   const monthKey=Object.keys(monthNames).find(k=>monthWord.startsWith(k));
+   const yr=Number(monthYear[2]),year=String(monthYear[2]).length===2?2000+yr:yr;
+   if(monthKey&&year>=2000&&year<=2099)date=year+"-"+String(monthNames[monthKey]).padStart(2,"0")+"-01";
+   text=text.replace(monthYear[0]," ").trim();
+  }
   const dm=text.match(/(?:^|\s)(\d{1,2})[.\/-](\d{1,2})(?:[.\/-](\d{2,4}))?(?=\s|$)/);
   if(dm){
    const day=Number(dm[1]),month=Number(dm[2]),yr=dm[3]?Number(dm[3]):new Date().getFullYear(),year=String(yr).length===2?2000+yr:yr;
