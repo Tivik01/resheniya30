@@ -1,0 +1,8 @@
+name = "finance-api"
+main = "worker.js"
+compatibility_date = "2026-12-19"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "resheniya30-finance"
+database_id = "938bf6cf-f471-406b-994c-25f429af9f03"
