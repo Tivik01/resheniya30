@@ -6,9 +6,8 @@
 - `style.css` — общий адаптивный дизайн.
 
 ## Публикация через Cloudflare Pages
-Подключить репозиторий `Tivik01/resheniya30`, ветка `main`.
-Для чистого HTML/CSS сборка не нужна:
-- Build command: оставить пустым.
-- Build output directory: `/` (корень репозитория).
+Репозиторий: `Tivik01/resheniya30`, ветка `main`.
+Build command: `exit 0`.
+Build output directory: `.` (корень репозитория).
 
-После подключения каждый push в `main` должен запускать production deployment.
+Каждый push в `main` запускает production deployment.
