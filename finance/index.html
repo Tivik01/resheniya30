@@ -54,10 +54,15 @@ function setSmartType(t){smartTypeOverride=smartTypeOverride===t?null:t;document
 function switchTab(t){document.getElementById("manualForm").classList.toggle("hide",t!=="manual");document.getElementById("smartForm").classList.toggle("hide",t!=="smart");document.getElementById("manualTab").classList.toggle("active",t==="manual");document.getElementById("smartTab").classList.toggle("active",t==="smart")}
 async function saveManual(){const x={date:document.getElementById("txDate").value,type,category:document.getElementById("txCategory").value,amount:Number(document.getElementById("txAmount").value),description:document.getElementById("txDescription").value};if(!x.date||!x.amount){alert("Укажите дату и сумму");return}try{await api("/api/transactions","POST",x);document.getElementById("txAmount").value="";document.getElementById("txDescription").value="";await load();alert("Операция сохранена")}catch(e){alert(e.message)}}
 
+const spokenNumbers={"ноль":0,"нуль":0,"один":1,"одна":1,"одно":1,"одну":1,"одного":1,"одной":1,"два":2,"две":2,"двух":2,"двум":2,"три":3,"трех":3,"трём":3,"четыре":4,"четырех":4,"пять":5,"пяти":5,"шесть":6,"шести":6,"семь":7,"семи":7,"восемь":8,"восьми":8,"девять":9,"девяти":9,"десять":10,"десяти":10,"одиннадцать":11,"двенадцать":12,"тринадцать":13,"четырнадцать":14,"пятнадцать":15,"шестнадцать":16,"семнадцать":17,"восемнадцать":18,"девятнадцать":19,"двадцать":20,"тридцать":30,"сорок":40,"пятьдесят":50,"шестьдесят":60,"семьдесят":70,"восемьдесят":80,"девяносто":90,"сто":100,"двести":200,"триста":300,"четыреста":400,"пятьсот":500,"шестьсот":600,"семьсот":700,"восемьсот":800,"девятьсот":900,"полтора":1.5,"полторы":1.5};
+const thousandWords=new Set(["тысяча","тысячи","тысяч","тыщу","тыщи","тысячу"]);
+const millionWords=new Set(["миллион","миллиона","миллионов","млн"]);
+function parseSpokenAmount(s){const words=s.toLowerCase().replace(/ё/g,"е").replace(/-/g," ").split(/\s+/).filter(w=>w&&w!=="и");let total=0,group=0,values=[];for(let i=0;i<words.length;i++){const w=words[i];if(thousandWords.has(w)){group=(group||1)*1000;total+=group;group=0;if(millionWords.has(words[i+1])){values.push(total);total=0}}else if(millionWords.has(w)){group=(group||1)*1000000;total+=group;group=0;values.push(total);total=0}else if(spokenNumbers[w]!==undefined){group+=spokenNumbers[w]}else{return []}}if(total+group>0)values.push(total+group);return values.filter(v=>Number.isFinite(v)&&v>0)}
+function extractAmounts(source){const found=[],used=[];const digitRe=/\d+(?:[\s\u00a0]\d{3})*(?:[.,]\d+)?\s*(?:тыс(?:яч(?:а|и|у)?)?\.?|тыщи|тыщ|млн|миллион(?:а|ов)?|руб(?:лей|ля)?\.?|₽)?/gi;for(const m of source.matchAll(digitRe)){const raw=m[0].trim(),n=raw.match(/^\d+(?:[\s\u00a0]\d{3})*(?:[.,]\d+)?/);if(!n)continue;const scale=raw.slice(n[0].length).toLowerCase().trim(),base=Number(n[0].replace(/[\s\u00a0]/g,"").replace(",",".")),mult=/^(тыс|тыщ)/.test(scale)?1000:/^(млн|миллион)/.test(scale)?1000000:1;found.push({start:m.index,end:m.index+m[0].length,values:[base*mult]});used.push([m.index,m.index+m[0].length])}const token="ноль|нуль|один|одна|одно|одну|одного|одной|два|две|двух|двум|три|трех|трём|четыре|четырех|пять|пяти|шесть|шести|семь|семи|восемь|восьми|девять|девяти|десять|десяти|одиннадцать|двенадцать|тринадцать|четырнадцать|пятнадцать|шестнадцать|семнадцать|восемнадцать|девятнадцать|двадцать|тридцать|сорок|пятьдесят|шестьдесят|семьдесят|восемьдесят|девяносто|сто|двести|триста|четыреста|пятьсот|шестьсот|семьсот|восемьсот|девятьсот|полтора|полторы|тысяча|тысячи|тысяч|тыщу|тыщи|миллион|миллиона|миллионов";const re=new RegExp("(^|[^А-Яа-яЁё])("+token+")(?:[\\s-]+(?:и[\\s-]+)?(?:"+token+"))*(?=$|[^А-Яа-яЁё])","gi");for(const m of source.matchAll(re)){const start=m.index+m[1].length,end=m.index+m[0].length;if(used.some(([a,b])=>start<b&&end>a))continue;const values=parseSpokenAmount(source.slice(start,end));if(values.length)found.push({start,end,values})}return found.sort((a,b)=>a.start-b.start)}
 function parseText(){
  const raw=document.getElementById("smartText").value.trim();
  if(!raw){document.getElementById("smartPreview").innerHTML="";document.getElementById("saveParsed").classList.add("hide");return}
- const chunks=raw.split(/[;\n,]+/).map(s=>s.trim()).filter(Boolean);
+ const chunks=raw.split(/[;\\n]+|(?=(?:позавчера|вчера|сегодня|завтра|послезавтра)(?:\\s|$))|,\\s*/i).map(s=>s.trim()).filter(Boolean);\n,]+/).map(s=>s.trim()).filter(Boolean);
  parsed=[];
  const rules=[
   ["Аренда",/аренд|автовышк|экскаватор|погрузчик|ломовоз|манипулятор|автокран|трактор|мини.?экскаватор|бобкэт|дробилк|измельчител|виброплит|генератор|компрессор/i],
@@ -71,10 +76,10 @@ function parseText(){
   let text=chunk, date=today();
   const relativeDate=text.match(/(?:^|\s)(сегодня|вчера|позавчера|завтра|послезавтра)(?=\s|$)/i);
   if(relativeDate){
-   const offset={"сегодня":0,"вчера":-1,"позавчера":-2,"завтра":1,"послезавтра":2}[relativeDate[1].toLowerCase()];
+   const offset={"сегодня":0,"вчера":-1,"позавчера":-2,"завтра":1,"послезавтра":2}[relativeDate[2].toLowerCase()];
    const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+offset);
    date=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-   text=text.replace(relativeDate[0]," ").trim();
+   text=text.replace(relativeDate[2]," ").trim();
   }
   const monthYear=text.match(/(?:^|\s)(январ(?:ь|я|е|ю|ём|ем)|феврал(?:ь|я|е|ю|ём|ем)|март(?:а|е|у|ом)?|апрел(?:ь|я|е|ю|ём|ем)|ма(?:й|я|е|ю|ем)|июн(?:ь|я|е|ю|ем)|июл(?:ь|я|е|ю|ем)|август(?:а|е|ом)?|сентябр(?:ь|я|е|ю|ём|ем)|октябр(?:ь|я|е|ю|ём|ем)|ноябр(?:ь|я|е|ю|ём|ем)|декабр(?:ь|я|е|ю|ём|ем))(?:\s+(?:две\s+тысячи|две\s+тыщи))?\s+(20\d{2}|\d{2})(?:\s*г(?:од)?а?)?(?=\s|$)/i);
   if(monthYear){
@@ -91,12 +96,11 @@ function parseText(){
    if(month>=1&&month<=12&&day>=1&&day<=31)date=year+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0");
    text=text.replace(dm[0]," ").trim();
   }
-  const amountMatches=[...text.matchAll(/(?:^|\s)(\d[\d\u00a0 ]*(?:[.,]\d{1,2})?)\s*(?:₽|руб(?:лей|ля)?\.?|р\.?)?(?=\s|$)/gi)];
-  if(!amountMatches.length)continue;
-  const am=amountMatches[amountMatches.length-1],amountText=am[1].replace(/[\s\u00a0]/g,"").replace(",",".");
-  const amount=Number(amountText);
-  if(!Number.isFinite(amount)||amount<=0)continue;
-  const label=text.replace(am[0]," ").replace(/\b(?:₽|руб(?:лей|ля)?\.?|р\.?)\b/gi," ").replace(/\s+/g," ").replace(/^[\s:—-]+|[\s:—-]+$/g,"").trim();
+  const amounts=extractAmounts(text);
+  if(!amounts.length)continue;
+  let label=text;
+  for(const a of [...amounts].reverse())label=label.slice(0,a.start)+" "+label.slice(a.end);
+  label=label.replace(/\bи\b/gi," ").replace(/\s+/g," ").replace(/^[\s:—-]+|[\s:—-]+$/g,"").trim();
   if(!label)continue;
   const l=label.toLowerCase();
   let category="",kind="expense";
@@ -113,7 +117,7 @@ function parseText(){
   if(["Покос","Спил деревьев","Вывоз мусора","Вывоз","Спил","Зачистка участков","Корчевание пней","Опрыскивание","Покраска"].includes(category))kind="income";
   if(["Зарплата","Реклама","Аренда","Инструменты","Машина"].includes(category)||/зарплат|реклам|аренд|бенз|заправ|топлив|гсм|ремонт|инвентар|водител|отцу/.test(l))kind="expense";
   if(smartTypeOverride)kind=smartTypeOverride;
-  parsed.push({date,type:kind,category,amount,description:label});
+  for(const a of amounts)for(const amount of a.values)parsed.push({date,type:kind,category,amount,description:label});
  }
  const out=document.getElementById("smartPreview");
  out.innerHTML=parsed.length?'<div class="preview">'+parsed.map((x,i)=>'<div style="padding:6px 0;border-bottom:1px solid #263629"><b>'+(i+1)+'. '+esc(x.category)+'</b> · '+(x.type==="income"?"Доход":"Расход")+' · '+fmt(x.amount)+'<br><small>'+x.date+' · '+esc(x.description)+'</small></div>').join("")+'</div>':'<div class="preview">Не удалось распознать операции. Укажите сумму цифрами (например, 3 500) и отделяйте операции запятыми или переносами строк.</div>';
