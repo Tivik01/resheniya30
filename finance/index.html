@@ -24,7 +24,7 @@ const expenseCats=["пополнение инвентаря","Инструмен
 const incomeCats=["Уборка снега","Продажа дров","Покос","Спил деревьев","Вывоз мусора","Вывоз","Спил","Зачистка участков","Корчевание пней","Опрыскивание","Покраска","Прочие доходы"];
 let pin="",type="expense",smartTypeOverride=null,transactions=[],monthlyTransactions=[],categoryMonthTransactions=[],parsed=[];
 const fmt=n=>new Intl.NumberFormat("ru-RU",{style:"currency",currency:"RUB",maximumFractionDigits:0}).format(n||0);
-const today=()=>new Date().toLocaleDateString("en-CA");
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 function togglePassword(){const input=document.getElementById("pinInput"),button=document.getElementById("togglePin"),show=input.getAttribute("type")==="password";input.setAttribute("type",show?"text":"password");button.textContent=show?"Скрыть":"Показать";button.setAttribute("aria-label",show?"Скрыть пароль":"Показать пароль");input.focus();}
 
 let sessionToken="",lastActivity=0,heartbeatBusy=false;
@@ -72,13 +72,15 @@ function parseText(){
   ["Машина",/заправ|бенз|дизел|соляр|топлив|газ\b|гсм|масл[оа]|антифриз|шиномонтаж|шины|колес|аккумулятор|автомо|мойк[аи]|ремонт.*(газел|машин|авто)|газел|машин|авто/i]
  ];
  const incomeRules=[["Уборка снега",/снег|снежн|снегоуборк|расчистк.{0,15}(?:снег|дорог|территор)|очистк.{0,15}(?:снег|дорог|территор)|уборк.{0,15}(?:снег|дорог|территор)|почистил.{0,15}(?:снег|двор|дорог)|почистили.{0,15}(?:снег|двор|дорог)|чистил.{0,15}(?:снег|двор|дорог)|чистили.{0,15}(?:снег|двор|дорог)/i],["Продажа дров",/продал.{0,20}дров|продажа.{0,20}дров|продаж.{0,20}дров|реализац.{0,20}дров|дров.{0,20}(?:продал|продажа|реализац)|дрова|поленья|колотые дрова/i],["Покос",/покос|кошен|косил|скош|покосил|покосили/i],["Спил деревьев",/спил|сруб|валк|обрезк|удален.{0,12}дерев/i],["Вывоз мусора",/вывоз|вывез|вывозил|вывезли|мусор.{0,12}вывез/i],["Зачистка участков",/зачист|расчист|уборк.{0,12}участ|убрал.{0,12}участ|очистк.{0,12}участ/i],["Корчевание пней",/корч|пн[иеяё]|удален.{0,12}пн/i],["Опрыскивание",/опрыск|обработк.{0,12}(участ|дерев|территор)/i],["Покраска",/покраск|окрас|красил/i],["Вывоз",/вывоз|вывез|перевозк|доставк/i],["Спил",/спил|сруб|валк|обрезк/i]];
+ let currentDate=today();
  for(const chunk of chunks){
-  let text=chunk, date=today();
+  let text=chunk, date=currentDate;
   const relativeDate=text.match(/(?:^|\s)(сегодня|вчера|позавчера|завтра|послезавтра)(?=\s|$)/i);
   if(relativeDate){
    const offset={"сегодня":0,"вчера":-1,"позавчера":-2,"завтра":1,"послезавтра":2}[relativeDate[1].toLowerCase()];
    const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+offset);
    date=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+   currentDate=date;
    text=text.replace(relativeDate[1]," ").trim();
   }
   const monthYear=text.match(/(?:^|\s)(январ(?:ь|я|е|ю|ём|ем)|феврал(?:ь|я|е|ю|ём|ем)|март(?:а|е|у|ом)?|апрел(?:ь|я|е|ю|ём|ем)|ма(?:й|я|е|ю|ем)|июн(?:ь|я|е|ю|ем)|июл(?:ь|я|е|ю|ем)|август(?:а|е|ом)?|сентябр(?:ь|я|е|ю|ём|ем)|октябр(?:ь|я|е|ю|ём|ем)|ноябр(?:ь|я|е|ю|ём|ем)|декабр(?:ь|я|е|ю|ём|ем))(?:\s+(?:две\s+тысячи|две\s+тыщи))?\s+(20\d{2}|\d{2})(?:\s*г(?:од)?а?)?(?=\s|$)/i);
@@ -88,12 +90,14 @@ function parseText(){
    const monthKey=Object.keys(monthNames).find(k=>monthWord.startsWith(k));
    const yr=Number(monthYear[2]),year=String(monthYear[2]).length===2?2000+yr:yr;
    if(monthKey&&year>=2000&&year<=2099)date=year+"-"+String(monthNames[monthKey]).padStart(2,"0")+"-01";
+   currentDate=date;
    text=text.replace(monthYear[0]," ").trim();
   }
   const dm=text.match(/(?:^|\s)(\d{1,2})[.\/-](\d{1,2})(?:[.\/-](\d{2,4}))?(?=\s|$)/);
   if(dm){
    const day=Number(dm[1]),month=Number(dm[2]),yr=dm[3]?Number(dm[3]):new Date().getFullYear(),year=String(yr).length===2?2000+yr:yr;
    if(month>=1&&month<=12&&day>=1&&day<=31)date=year+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0");
+   currentDate=date;
    text=text.replace(dm[0]," ").trim();
   }
   const amounts=extractAmounts(text);
