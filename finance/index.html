@@ -146,4 +146,36 @@ for(const y of years){const rows=all.filter(x=>String(x.date).startsWith(y));add
 const bytes=XLSX.write(wb,{bookType:"xlsx",type:"array",compression:true});downloadFile("Решения30-Финансы-"+today()+".xlsx",new Blob([bytes],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}));alert("Настоящий файл XLSX сформирован: "+all.length+" операций, "+wb.SheetNames.length+" листов.")}catch(e){alert("Не удалось сформировать Excel: "+e.message)}}async function exportBackup(){try{const all=await getAllTransactions(),backup={format:"resheniya30-finance-backup",version:1,exported_at:new Date().toISOString(),transactions:all};downloadFile("Решения30-резервная-копия-"+today()+".json",new Blob([JSON.stringify(backup,null,2)],{type:"application/json;charset=utf-8"}));alert("Резервная копия создана. Операций: "+all.length)}catch(e){alert(e.message)}}
 async function restoreBackup(event){const file=event.target.files?.[0];if(!file)return;try{const data=JSON.parse(await file.text());if(data.format!=="resheniya30-finance-backup"||!Array.isArray(data.transactions))throw Error("Это не резервная копия финансового приложения.");if(!confirm("Будет добавлено "+data.transactions.length+" операций. Уже существующие записи с теми же ID будут пропущены. Продолжить?"))return;const result=await api("/api/backup/import","POST",{transactions:data.transactions});await load();alert("Восстановление завершено. Добавлено: "+result.inserted+"; пропущено как дубликаты: "+result.skipped+".")}catch(e){alert("Ошибка восстановления: "+e.message)}finally{event.target.value=""}}
 document.getElementById("txDate").value=today();fillCats();initDailySelectors();document.getElementById("period").value="month";document.getElementById("pinInput").addEventListener("keydown",e=>{if(e.key==="Enter")login()});startSessionWatch();restoreSession();
+
+function importCrmDraft(){
+ if(!location.hash.startsWith('#crm='))return;
+ const raw=location.hash.slice(5);
+ history.replaceState(null,'',location.pathname+location.search);
+ let draft;try{draft=JSON.parse(decodeURIComponent(raw))}catch{return}
+ if(!draft||typeof draft.id!=='string'||!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(draft.id)||!Number.isSafeInteger(draft.amount)||draft.amount<=0||draft.amount>100000000||typeof draft.date!=='string'||!/^\d{4}-\d\d-\d\d$/.test(draft.date))return;
+ const marker='CRM #'+draft.id;
+ const box=document.createElement('section');
+ box.className='card';
+ box.innerHTML='<h2>Доход из CRM</h2><p>Проверь дату получения денег, категорию и сумму.</p><div class="field"><label>Дата<input type="date" required></label><label>Категория<select></select></label><label>Сумма, ₽<input type="number" min="1" step="1" required></label></div><button class="btn">Записать доход</button> <button class="btn secondary">Отмена</button><p role="status"></p>';
+ const [day,amount]=box.querySelectorAll('input'),cat=box.querySelector('select'),[save,cancel]=box.querySelectorAll('button'),status=box.querySelector('[role=status]');
+ day.value=draft.date;amount.value=draft.amount;
+ for(const c of incomeCats)cat.append(new Option(c,c));
+ const chosen=draft.category==='Расчистка участка'?'Зачистка участков':draft.category==='Покос травы'?'Покос':draft.category;
+ cat.value=incomeCats.includes(chosen)?chosen:'Прочие доходы';
+ cancel.onclick=()=>box.remove();
+ save.onclick=async()=>{
+  if(!day.value||!Number.isSafeInteger(amount.valueAsNumber)||amount.valueAsNumber<1)return alert('Проверь дату и сумму');
+  const tx={date:day.value,type:'income',category:cat.value,amount:amount.valueAsNumber,description:marker};
+  save.disabled=cancel.disabled=true;
+  try{
+   if((await getAllTransactions()).some(t=>t.description===marker)){
+    status.textContent='Заявка уже учтена. Повторная запись не создана.';save.remove();return
+   }
+   if(!confirm('Записать доход '+tx.amount+' ₽ за '+tx.date+' · '+tx.category+'?'))return;
+   await api('/api/transactions','POST',tx);box.remove();await load();alert('Доход из CRM записан');
+  }catch(e){status.textContent=e.message}finally{save.disabled=cancel.disabled=false}
+ };
+ document.querySelector('#app header').after(box);
+}
+importCrmDraft();
 </script></body></html>
