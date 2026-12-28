@@ -10,7 +10,7 @@
 <header class="top"><div class="brand"><div class="logo">Р30</div><div><h1>Финансы | Решения 30</h1><small>Управление деньгами бизнеса</small></div></div><button class="btn secondary" onclick="logout()">Выйти</button></header>
 <div class="hero"><div><h2>Финансовая картина</h2><p id="periodLabel">Все операции</p></div><div class="actions"><button class="btn secondary" onclick="exportWorkbook()">Скачать Excel</button><button class="btn secondary" onclick="exportBackup()">Резервная копия</button><label class="btn secondary" for="backupFile">Восстановить копию</label><input id="backupFile" type="file" accept=".json,application/json" class="hide" onchange="restoreBackup(event)"></div></div>
 <section class="card"><div class="section-title"><h3>Добавить операцию</h3><span>Ручной или умный ввод</span></div><div class="tabs"><button class="tab active" id="manualTab" onclick="switchTab('manual')">Вручную</button><button class="tab" id="smartTab" onclick="switchTab('smart')">Текстом</button></div>
-<div id="manualForm"><div class="tabs"><button class="tab active" id="expenseTab" onclick="setType('expense')">Расход</button><button class="tab" id="incomeTab" onclick="setType('income')">Доход</button></div><div class="row"><div class="field"><label>Дата</label><input id="txDate" type="date"></div><div class="field"><label>Сумма, ₽</label><input id="txAmount" type="number" min="1" step="1" placeholder="5000"></div></div><div class="field"><label>Категория</label><select id="txCategory"></select></div><div class="field"><label>Комментарий</label><input id="txDescription" type="text" inputmode="text" placeholder="Например: объект на улице Ленина"></div><button class="btn" style="width:100%" onclick="saveManual()">Сохранить операцию</button></div>
+<div id="manualForm"><div class="tabs"><button class="tab active" id="expenseTab" onclick="setType('expense')">Расход</button><button class="tab" id="incomeTab" onclick="setType('income')">Доход</button></div><div class="row"><div class="field"><label>Дата</label><input id="txDate" type="date" onchange="resetOrderDate()"></div><div class="field"><label>Сумма, ₽</label><input id="txAmount" type="number" min="1" step="1" placeholder="5000"></div></div><div class="field"><label>Категория</label><select id="txCategory"></select></div><div class="field"><label>Комментарий</label><input id="txDescription" type="text" inputmode="text" placeholder="Например: объект на улице Ленина"></div><div id="orderChoiceField" class="field hide"><label>Заказ CRM (необязательно)</label><div class="row"><input id="orderDate" type="date" aria-label="Дата заказа" onchange="loadOrderChoices()"><button id="findOrderButton" type="button" class="btn secondary" onclick="loadOrderChoices()">Найти заказы</button></div><select id="orderChoice" aria-label="Выбрать заказ"><option value="">Без привязки</option></select><small id="orderChoiceStatus">Выбери дату заказа и конкретную запись. Источник рекламы не угадываем.</small></div><button id="manualSaveButton" class="btn" style="width:100%" onclick="saveManual()">Сохранить операцию</button><div id="manualSaveStatus" class="preview hide" role="status"></div><button id="retryOrderLink" type="button" class="btn secondary hide" style="width:100%;margin-top:8px" onclick="retrySavedOrder()">Повторить только привязку</button><button id="abandonOrderLink" type="button" class="btn secondary hide" style="width:100%;margin-top:8px" onclick="abandonPendingOrder()">Продолжить без повторной привязки</button><button id="resolveUnknownSave" type="button" class="btn secondary hide" style="width:100%;margin-top:8px" onclick="unlockCheckedSave()">Проверил историю, разрешить новую запись</button></div>
 <div id="smartForm" class="hide"><div class="smart-type-tabs"><button type="button" class="smart-type-btn" id="smartExpenseBtn" onclick="setSmartType('expense')">Расход</button><button type="button" class="smart-type-btn" id="smartIncomeBtn" onclick="setSmartType('income')">Доход</button></div><div class="field"><label>Напишите одной строкой</label><textarea id="smartText" rows="4" placeholder="19.12.2026 зарплаты 22 000, реклама 5 000, бензин 3 500"></textarea></div><button class="btn" style="width:100%" onclick="parseText()">Разобрать запись</button><div id="smartPreview"></div><button id="saveParsed" class="btn hide" style="width:100%;margin-top:8px" onclick="saveParsed()">Подтвердить и сохранить</button><div class="foot">Система предложит категории и суммы. Перед сохранением проверьте каждую строку.</div></div></section>
 <div class="filters"><select id="period" onchange="load()"><option value="month">Этот месяц</option><option value="year">Этот год</option><option value="all">Всё время</option><option value="custom">Период вручную</option></select><input id="fromDate" type="date" class="hide" onchange="load()"><input id="toDate" type="date" class="hide" onchange="load()"></div>
 <section class="grid"><div class="card metric"><small>Доходы</small><strong id="incomeTotal">0 ₽</strong><em>За выбранный период</em></div><div class="card metric"><small>Расходы</small><strong id="expenseTotal">0 ₽</strong><em>За выбранный период</em></div><div class="card metric profit"><small>Остаток / разница</small><strong id="profitTotal">0 ₽</strong><em>Доходы минус расходы</em></div><div class="card metric"><small>Операций</small><strong id="countTotal">0</strong><em>Записей в учёте</em></div></section>
@@ -32,7 +32,7 @@ function togglePassword(){const input=document.getElementById("pinInput"),button
 let sessionToken="",lastActivity=0,heartbeatBusy=false;
 const SESSION_KEY="r30_finance_session",ACTIVITY_KEY="r30_finance_activity",SESSION_MS=900000;
 function saveSession(token){sessionToken=token;lastActivity=Date.now();localStorage.setItem(SESSION_KEY,token);localStorage.setItem(ACTIVITY_KEY,String(lastActivity));}
-function clearSession(){expenseCategoryRequest++;incomeCategoryRequest++;sessionToken="";lastActivity=0;localStorage.removeItem(SESSION_KEY);localStorage.removeItem(ACTIVITY_KEY);pin="";document.getElementById("app").classList.add("hide");document.getElementById("loginScreen").classList.remove("hide");}
+function clearSession(){expenseCategoryRequest++;incomeCategoryRequest++;orderOptionsRequest++;sessionToken="";lastActivity=0;localStorage.removeItem(SESSION_KEY);localStorage.removeItem(ACTIVITY_KEY);pin="";document.getElementById("app").classList.add("hide");document.getElementById("loginScreen").classList.remove("hide");}
 function touchActivity(){if(!sessionToken)return;lastActivity=Date.now();localStorage.setItem(ACTIVITY_KEY,String(lastActivity));}
 async function authCheck(){const r=await fetch(API+"/api/auth/check",{cache:"no-store",headers:{"X-App-Session":sessionToken}});if(r.status===401||r.status===403)return false;if(!r.ok)throw Error("Сервер авторизации временно недоступен");return true;}
 async function restoreSession(){const token=localStorage.getItem(SESSION_KEY),last=Number(localStorage.getItem(ACTIVITY_KEY)||0);if(!token||!last||Date.now()-last>=SESSION_MS){clearSession();return;}sessionToken=token;lastActivity=last;try{if(!await authCheck())throw Error("Сессия истекла");document.getElementById("loginScreen").classList.add("hide");document.getElementById("app").classList.remove("hide");const d=await api("/api/transactions?from=0000-01-01&to=9999-12-31");transactions=d.transactions||[];await load();}catch(e){clearSession();}}
@@ -51,11 +51,116 @@ function categoryTotalLine(labelId,total){const period=document.getElementById(l
 async function loadIncomeCategoryChart(){const request=++incomeCategoryRequest,monthValue=document.getElementById("incomeCategoryMonthSelect").value,year=Number(document.getElementById("incomeCategoryYearSelect").value),allYear=monthValue==="all",month=Number(monthValue),start=allYear?year+"-01-01":year+"-"+String(month+1).padStart(2,"0")+"-01",end=allYear?year+"-12-31":year+"-"+String(month+1).padStart(2,"0")+"-"+String(new Date(year,month+1,0).getDate()).padStart(2,"0");document.getElementById("incomeCategoryLabel").textContent=allYear?"За весь "+year+" год":new Date(year,month,1).toLocaleDateString("ru-RU",{month:"long",year:"numeric"});document.getElementById("incomeCategoryBars").innerHTML='<div class="empty">Загрузка диаграммы...</div>';try{const d=await api("/api/transactions?from="+start+"&to="+end);if(request!==incomeCategoryRequest)return;incomeCategoryTransactions=(d.transactions||[]).filter(x=>x.type==="income");renderIncomeCategoryChart()}catch(e){if(request!==incomeCategoryRequest)return;document.getElementById("incomeCategoryBars").innerHTML='<div class="empty">'+esc(e.message)+'</div>'}}function renderIncomeCategoryChart(){const sums=Object.create(null);incomeCategoryTransactions.forEach(x=>sums[x.category]=(sums[x.category]||0)+Number(x.amount));const items=Object.entries(sums).sort((a,b)=>b[1]-a[1]).slice(0,12),max=items[0]?.[1]||1;document.getElementById("incomeCategoryBars").innerHTML=(items.length?items.map(([k,v])=>'<div class="barline"><span>'+esc(k)+'</span><div class="track"><div class="fill" style="width:'+(v/max*100)+'%"></div></div><b>'+fmt(v)+'</b></div>').join(""):'<div class="empty">За выбранный период записанных доходов нет</div>')+categoryTotalLine('incomeCategoryLabel',Object.values(sums).reduce((a,v)=>a+v,0))}
 function renderHistory(){const q=(document.getElementById("search")?.value||"").toLowerCase(),f=document.getElementById("typeFilter")?.value||"all";const list=transactions.filter(x=>(f==="all"||x.type===f)&&((x.category+" "+(x.description||"")).toLowerCase().includes(q)));document.getElementById("historyCount").textContent=list.length+" записей";document.getElementById("history").innerHTML=list.length?list.map(x=>'<div class="tx"><div class="left"><b>'+esc(x.category)+'</b><small>'+x.date+' · '+esc(x.description||"Без комментария")+'</small></div><div><span class="amount '+x.type+'">'+(x.type==="income"?"+":"−")+fmt(x.amount)+'</span><button class="mini" onclick="editTx(\''+x.id+'\')">Изм.</button><button class="mini" onclick="deleteTx(\''+x.id+'\')">×</button></div></div>').join(""):'<div class="empty">Операций не найдено</div>'}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function setType(t){type=t;document.getElementById("expenseTab").classList.toggle("active",t==="expense");document.getElementById("incomeTab").classList.toggle("active",t==="income");fillCats()}
+function setType(t){if(manualBusy)return;type=t;document.getElementById("expenseTab").classList.toggle("active",t==="expense");document.getElementById("incomeTab").classList.toggle("active",t==="income");fillCats();document.getElementById("orderChoiceField").classList.toggle("hide",t!=="income");resetOrderDate()}
 function fillCats(){const a=type==="income"?incomeCats:expenseCats;document.getElementById("txCategory").innerHTML=a.map(x=>'<option>'+esc(x)+'</option>').join("")}
 function setSmartType(t){smartTypeOverride=smartTypeOverride===t?null:t;document.getElementById("smartExpenseBtn").classList.toggle("active",smartTypeOverride==="expense");document.getElementById("smartIncomeBtn").classList.toggle("active",smartTypeOverride==="income");if(parsed.length)parseText()}
 function switchTab(t){document.getElementById("manualForm").classList.toggle("hide",t!=="manual");document.getElementById("smartForm").classList.toggle("hide",t!=="smart");document.getElementById("manualTab").classList.toggle("active",t==="manual");document.getElementById("smartTab").classList.toggle("active",t==="smart")}
-async function saveManual(){const x={date:document.getElementById("txDate").value,type,category:document.getElementById("txCategory").value,amount:Number(document.getElementById("txAmount").value),description:document.getElementById("txDescription").value};if(!x.date||!x.amount){alert("Укажите дату и сумму");return}try{await api("/api/transactions","POST",x);document.getElementById("txAmount").value="";document.getElementById("txDescription").value="";await load();alert("Операция сохранена")}catch(e){alert(e.message)}}
+const UUID_RE = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
+
+function isUuid(v) {
+  return typeof v === 'string' && UUID_RE.test(v);
+}
+
+async function saveThenLink(api, record, explicitId) {
+  if (explicitId !== null && explicitId !== '' && !isUuid(explicitId)) {
+    throw new TypeError('explicitId must be null, empty, or a strict UUID');
+  }
+  if (explicitId !== null && explicitId !== '' && record.type !== 'income') {
+    throw new Error('explicitId is only allowed for income records');
+  }
+
+  let savedId;
+  try {
+    const res = await api('/api/transactions', 'POST', record);
+    if (!res || res.ok!==true || !isUuid(res.id)) {
+      return { state: 'save_unknown' };
+    }
+    savedId = res.id;
+  } catch {
+    return { state: 'save_unknown' };
+  }
+
+  if (!explicitId) {
+    return { state: 'saved', id: savedId };
+  }
+
+  return await performLink(api, savedId, explicitId);
+}
+
+async function retryLink(api, id, orderId) {
+  if (!isUuid(id)) throw new TypeError('id must be a strict UUID');
+  if (!isUuid(orderId)) throw new TypeError('orderId must be a strict UUID');
+  return await performLink(api, id, orderId);
+}
+
+async function performLink(api, id, orderId) {
+
+  try {
+    const res = await api(`/api/transactions/${encodeURIComponent(id)}/order`, 'PUT', { order_id: orderId });
+    if (res && res.order_id === orderId) {
+      return { state: 'linked', id, order_id: orderId };
+    }
+  } catch {
+    // PUT threw; fall through to one GET
+  }
+
+  let getRes;
+  try {
+    getRes = await api(`/api/transactions/${encodeURIComponent(id)}/order`, 'GET');
+  } catch {
+    return { state: 'link_pending', id, order_id: orderId };
+  }
+
+  if (getRes && getRes.order_id === orderId) {
+    return { state: 'linked', id, order_id: orderId };
+  }
+
+  return { state: 'link_pending', id, order_id: orderId };
+}
+let orderOptionsRequest=0,orderLoading=false,manualBusy=false,pendingOrder=null,saveUnknown=false;
+function manualStatus(msg){const e=document.getElementById("manualSaveStatus");e.textContent=msg;e.classList.toggle("hide",!msg)}
+function manualControls(){for(const id of ["txDate","txAmount","txCategory","txDescription","orderDate","findOrderButton"])document.getElementById(id).disabled=manualBusy;document.getElementById("orderChoice").disabled=manualBusy||orderLoading;document.getElementById("abandonOrderLink").classList.toggle("hide",!pendingOrder);document.getElementById("abandonOrderLink").disabled=manualBusy;document.getElementById("manualSaveButton").disabled=manualBusy||saveUnknown||Boolean(pendingOrder);document.getElementById("retryOrderLink").classList.toggle("hide",!pendingOrder);document.getElementById("retryOrderLink").disabled=manualBusy;document.getElementById("resolveUnknownSave").classList.toggle("hide",!saveUnknown)}
+function resetOrderDate(){orderOptionsRequest++;orderLoading=false;const inp=document.getElementById("orderDate");inp.value=document.getElementById("txDate").value;document.getElementById("orderChoice").innerHTML='<option value="">Без привязки</option>';document.getElementById("orderChoice").disabled=manualBusy;document.getElementById("orderChoiceStatus").textContent="Выбери дату заказа и нажми «Найти заказы»."}
+async function loadOrderChoices(){
+ if(type!=="income")return;
+ const day=document.getElementById("orderDate").value,request=++orderOptionsRequest,box=document.getElementById("orderChoice"),status=document.getElementById("orderChoiceStatus");
+ box.innerHTML='<option value="">Без привязки</option>';
+ if(!/^20\d\d-\d\d-\d\d$/.test(day)){status.textContent="Выбери дату заказа.";return}
+ status.textContent="Загрузка заказов…";orderLoading=true;box.disabled=true;
+ try{
+  const d=await api("/api/order-options?day="+encodeURIComponent(day));
+  if(request!==orderOptionsRequest||type!=="income")return;
+  if(!Array.isArray(d?.orders)||d.orders.length>100||d.orders.some(o=>!o||!isUuid(o.id)||typeof o.label!=="string"))throw Error("Некорректный список");
+  for(const order of d.orders){const opt=document.createElement("option");opt.value=order.id;opt.textContent=order.label+" · "+order.id.slice(-8);box.appendChild(opt)}
+  status.textContent=d.orders.length?"Сверь номер и услугу. Не уверен — оставь без привязки.":"На эту дату нет доступных заказов.";
+ }catch(e){if(request===orderOptionsRequest)status.textContent="Заказы недоступны. Можно сохранить доход без привязки."}
+ finally{if(request===orderOptionsRequest){orderLoading=false;box.disabled=manualBusy}}
+}
+function abandonPendingOrder(){if(manualBusy||!pendingOrder)return;pendingOrder=null;manualStatus("Доход сохранён. Привязка не подтверждена.");manualControls()}
+function unlockCheckedSave(){if(!saveUnknown||manualBusy)return;saveUnknown=false;manualStatus("");manualControls()}
+async function retrySavedOrder(){
+ if(manualBusy||!pendingOrder)return;
+ const target=pendingOrder;manualBusy=true;manualControls();
+ try{const r=await retryLink(api,target.id,target.order_id);if(r.state==="linked"){pendingOrder=null;manualStatus("Доход связан с заказом. Новая операция не создана.");await load()}else manualStatus("Доход сохранён. Привязка пока не подтверждена. Повторять доход не нужно.")}
+ finally{manualBusy=false;manualControls()}
+}
+async function saveManual(){
+ if(manualBusy||saveUnknown||pendingOrder)return;
+ const x={date:document.getElementById("txDate").value,type,category:document.getElementById("txCategory").value,amount:Number(document.getElementById("txAmount").value),description:document.getElementById("txDescription").value};
+ if(!x.date||!Number.isSafeInteger(x.amount)||x.amount<=0){alert("Укажите дату и сумму");return}
+ const chosen=x.type==="income"?document.getElementById("orderChoice").value:"";
+ if(chosen&&!isUuid(chosen)){alert("Выбери корректный заказ");return}
+ manualBusy=true;manualControls();manualStatus("Сохраняю операцию…");
+ try{
+ const result=await saveThenLink(api,x,chosen||null);
+ if(result.state==="save_unknown"){saveUnknown=true;manualStatus("Не удалось подтвердить запись. Проверь историю операций, прежде чем сохранять снова.");await load();return}
+ document.getElementById("txAmount").value="";document.getElementById("txDescription").value="";resetOrderDate();
+ if(result.state==="link_pending"){pendingOrder={id:result.id,order_id:result.order_id};manualStatus("Доход сохранён. Привязка не подтверждена. Нажми «Повторить только привязку», не создавай новый доход.")}
+ else manualStatus(result.state==="linked"?"Доход сохранён и связан с заказом.":"Операция сохранена.");
+ await load();
+ }catch(e){manualStatus("Ошибка проверки. Проверь историю перед повтором.");saveUnknown=true}
+ finally{manualBusy=false;manualControls()}
+}
 
 const spokenNumbers={"ноль":0,"нуль":0,"один":1,"одна":1,"одно":1,"одну":1,"одного":1,"одной":1,"два":2,"две":2,"двух":2,"двум":2,"три":3,"трех":3,"трём":3,"четыре":4,"четырех":4,"пять":5,"пяти":5,"шесть":6,"шести":6,"семь":7,"семи":7,"восемь":8,"восьми":8,"девять":9,"девяти":9,"десять":10,"десяти":10,"одиннадцать":11,"двенадцать":12,"тринадцать":13,"четырнадцать":14,"пятнадцать":15,"шестнадцать":16,"семнадцать":17,"восемнадцать":18,"девятнадцать":19,"двадцать":20,"тридцать":30,"сорок":40,"пятьдесят":50,"шестьдесят":60,"семьдесят":70,"восемьдесят":80,"девяносто":90,"сто":100,"двести":200,"триста":300,"четыреста":400,"пятьсот":500,"шестьсот":600,"семьсот":700,"восемьсот":800,"девятьсот":900,"полтора":1.5,"полторы":1.5};
 const thousandWords=new Set(["тысяча","тысячи","тысяч","тыщу","тыщи","тысячу"]);
