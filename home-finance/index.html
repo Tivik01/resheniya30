@@ -10,6 +10,74 @@
 @media(max-width:720px){.grid{grid-template-columns:repeat(2,1fr)}.hero{align-items:start;flex-direction:column}.wrap{padding:16px 12px 45px}.card{padding:14px}.top{margin-bottom:18px}.brand h1{font-size:16px}.actions{width:100%}.actions .btn{flex:1}.layout{grid-template-columns:1fr}}@media(max-width:370px){.grid{gap:8px}.metric strong{font-size:20px}.row{grid-template-columns:1fr}}
 
 .year-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0}.year-metric{background:#12152b;border:1px solid var(--line);border-radius:13px;padding:12px;min-width:0}.year-metric small{display:block;color:var(--muted);font-size:11px}.year-metric strong{display:block;font-size:clamp(15px,3vw,22px);color:var(--blue2);overflow-wrap:anywhere;margin-top:3px}.year-note{color:var(--muted);font-size:12px;margin:10px 0 0}.year-table{min-width:0}.year-table td,.year-table th{padding:9px 5px}.year-table .month-link{border:0;background:none;color:var(--blue2);font-weight:750;padding:3px 0;text-align:left}.year-table .track{height:6px;margin-top:5px}.year-table .month-amount{font-weight:800}.year-table .source{font-size:10px;color:var(--muted);display:block;white-space:normal}.year-table .archive{color:#d5b9ff}.category-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;font-size:13px;padding:4px 0}.category-row .category-name{font-weight:650;overflow-wrap:anywhere}.category-row .category-total{font-weight:800;white-space:nowrap}.category-row .category-share{color:var(--muted);font-size:12px;text-align:right}.category-row .track{grid-column:1/-1;height:8px}.category-total-line{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;border-top:1px solid var(--line);margin-top:5px;padding:13px 0 1px;font-size:14px;font-weight:800;color:var(--blue2)}.category-total-line strong{margin-left:auto;font-size:clamp(17px,4vw,21px);white-space:nowrap}.archive-note{padding:10px 12px;border:1px solid #5b4b83;border-radius:12px;background:#28213f;color:#d5c6fd;font-size:12px;margin-bottom:10px}.smart-edit{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:9px 0;border-bottom:1px solid var(--line)}.smart-edit input,.smart-edit select{width:100%;min-width:0;background:#12152b;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:13px}.smart-edit small{color:var(--muted);display:block}.smart-edit .full{grid-column:1/-1}.smart-edit .mini{justify-self:end}.smart-edit label{min-width:0}@media(max-width:450px){.year-grid{grid-template-columns:1fr 1fr}.year-metric:first-child{grid-column:1/-1}.year-table th,.year-table td{font-size:12px}.year-table .track{max-width:90px}}
+
+/* R30 Liquid Glass — local CSS only, no libraries or data/logic changes */
+:root{
+  color-scheme:dark;--bg:#0c1022;--panel:#19223e;--panel2:#202a48;
+  --line:#8d9bc33b;--text:#f8faff;--muted:#bac6e1;--blue:#9db9ff;
+  --blue2:#c3d4ff;--violet:#c5a9ff;--red:#ffadb6;--shadow:0 18px 48px #02061566;
+}
+html{scroll-padding-top:20px;scroll-behavior:smooth}
+body{
+  min-height:100vh;background:
+    radial-gradient(ellipse at 90% -8%,#53427e 0,transparent 43%),
+    radial-gradient(ellipse at -10% 37%,#255171 0,transparent 44%),
+    radial-gradient(ellipse at 92% 80%,#43335f 0,transparent 45%),#0c1022;
+  background-attachment:fixed;
+}
+.card{
+  background:linear-gradient(148deg,#2c3656,#18213b);
+  border:1px solid #b8c8ff38;border-radius:24px;
+  box-shadow:inset 0 1px 0 #ffffff25,0 18px 48px #02061555;
+}
+@supports ((-webkit-backdrop-filter:blur(18px)) or (backdrop-filter:blur(18px))){
+  .card{background:linear-gradient(145deg,#e0edff19,#8492df0d 52%,#080c1c3d);-webkit-backdrop-filter:blur(18px) saturate(133%);backdrop-filter:blur(18px) saturate(133%)}
+}
+.logo{border:1px solid #f3edff83;border-radius:16px;background:linear-gradient(140deg,#dce6ff,#adb9ff 48%,#9b84df);box-shadow:inset 0 1px 1px #ffffffb0,0 8px 26px #9db9ff36;}
+.brand h1{font-weight:800;letter-spacing:-.5px}.hero h2{font-weight:850;letter-spacing:-1.3px}
+.btn,.tab,.mini,.password-toggle,.month-link{transition:transform .15s ease,background-color .15s ease,box-shadow .15s ease}
+.btn{min-height:44px;border-radius:17px;border:1px solid #e3eaff77;background:linear-gradient(155deg,#d7e4ff,#aebdff 55%,#a487ed);box-shadow:inset 0 1px 0 #ffffffb0,0 7px 20px #04091b2c;color:#141a31}
+.btn.secondary,.password-toggle,.tab:not(.active),.mini{background:#27324c;border:1px solid #c5d7ff36;color:#e5edff;box-shadow:inset 0 1px 0 #ffffff21}
+.btn.danger{background:#502838;color:#ffd5d8;border-color:#f1a4ad50}
+.btn:active,.tab:active,.mini:active{transform:scale(.98)}
+button:focus-visible,a:focus-visible,label.btn:focus-visible{outline:2px solid #d5e4ff;outline-offset:3px}
+.tabs{background:#0c132764;border:1px solid #c2d2fd26;border-radius:19px;padding:4px;gap:4px}
+.tab{min-height:42px;flex:1;border-radius:15px;font-weight:700}
+.tab.active{background:linear-gradient(135deg,#e2ebff,#b3b8ff);color:#161c34;box-shadow:inset 0 1px 0 #fff9,0 3px 10px #050b2a45}
+.field input,.field select,.field textarea,.login input,.filters input,.filters select,.smart-edit input,.smart-edit select{
+  min-height:44px;background:#10172cba;border-color:#c3d4ff33;border-radius:15px;color:var(--text);font-size:16px
+}
+.field input:focus,.field select:focus,.field textarea:focus,.filters input:focus,.filters select:focus,.login input:focus{border-color:#b2c9ff;box-shadow:0 0 0 3px #9db9ff26}
+.field label,.section-title span{color:#c3cde5}
+.metric{min-width:0}.metric strong,.year-metric strong{overflow-wrap:anywhere;font-variant-numeric:tabular-nums;letter-spacing:-.65px}
+.year-metric,.tx,.preview,.category-chip{background:#10182cc0;border:1px solid #ccd8ff26;box-shadow:inset 0 1px 0 #ffffff12}
+.year-metric,.tx,.preview{border-radius:17px}
+.amount{color:#ffb5bd;font-variant-numeric:tabular-nums}
+.track{background:#0a1125a8}.fill{background:linear-gradient(90deg,#8bb9ff,#bfa6ff);box-shadow:0 0 12px #a68bff45}
+.foot{color:#b0bbd3}.daily-wrap{overscroll-behavior-x:contain}
+.login{margin:clamp(35px,12vh,110px) auto;max-width:min(410px,calc(100% - 32px))}
+.glass-nav{display:none}
+@media(max-width:720px){
+  .wrap{padding:18px 12px calc(112px + env(safe-area-inset-bottom,0px))}
+  body{background-attachment:scroll}
+  .wrap:has(input:focus,textarea:focus,select:focus) .glass-nav{display:none}
+  .card{border-radius:22px;padding:15px}
+  .login{padding:22px}.actions{gap:7px}.actions .btn{min-width:0;font-size:12px;padding:10px 9px;text-align:center}
+  .section-title{flex-wrap:wrap;gap:4px 8px}.section-title h3{font-size:16px}
+  .filters{gap:7px}.filters input,.filters select{min-width:0}
+  .grid>.metric:first-child{grid-column:1/-1}.grid>.metric:first-child strong{font-size:clamp(28px,7vw,40px)}
+  .glass-nav{position:fixed;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));z-index:20;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));padding:7px;border-radius:26px;background:#23304c;border:1px solid #c6d8ff55;box-shadow:inset 0 1px 0 #ffffff35,0 14px 38px #020615a0}
+  .glass-nav a{min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;white-space:nowrap;font-size:11px;font-weight:700;color:#e2eaff;text-decoration:none;border-radius:18px}
+  .glass-nav a:first-child{background:#b7cbff24;color:#f1f5ff}
+  .glass-nav svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .glass-nav a:active{background:#bbcbff34}
+  @supports ((-webkit-backdrop-filter:blur(24px)) or (backdrop-filter:blur(24px))){
+    .glass-nav{background:linear-gradient(145deg,#d1e1ff35,#27324dbb);-webkit-backdrop-filter:blur(24px) saturate(150%);backdrop-filter:blur(24px) saturate(150%)}
+  }
+}
+@media(max-width:370px){.glass-nav{left:8px;right:8px}.glass-nav a{font-size:10px}.actions .btn{min-width:calc(50% - 7px)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.tab,.mini,.password-toggle,.month-link{transition:none}.btn:active,.tab:active,.mini:active{transform:none}}
+@media(prefers-reduced-transparency:reduce){.card,.glass-nav{background:#25304c;-webkit-backdrop-filter:none;backdrop-filter:none}}
 </style>
 </head>
 <body>
@@ -22,7 +90,7 @@
 <div id="app" class="wrap hide">
  <header class="top"><div class="brand"><div class="logo">Р30</div><div><h1>Решения 30</h1><small>Домашние финансы · семейные расходы</small></div></div><button class="btn secondary" onclick="logout()">Выйти</button></header>
  <div class="hero"><div><h2>Домашний бюджет</h2><p id="periodLabel">Расходы за месяц</p></div><div class="actions"><button class="btn secondary" onclick="exportWorkbook()">Скачать Excel</button><button class="btn secondary" onclick="exportBackup()">Резервная копия</button><label class="btn secondary" for="backupFile">Восстановить</label><input id="backupFile" type="file" accept=".json,application/json" class="hide" onchange="restoreBackup(event)"></div></div>
- <section class="card"><div class="section-title"><h3>Добавить расход</h3><span>Вручную или текстом</span></div><div class="tabs"><button class="tab active" id="manualTab" onclick="switchTab('manual')">Вручную</button><button class="tab" id="smartTab" onclick="switchTab('smart')">Текстом</button></div>
+ <section class="card" id="expenseEntry"><div class="section-title"><h3>Добавить расход</h3><span>Вручную или текстом</span></div><div class="tabs"><button class="tab active" id="manualTab" onclick="switchTab('manual')">Вручную</button><button class="tab" id="smartTab" onclick="switchTab('smart')">Текстом</button></div>
   <div id="manualForm"><div class="row"><div class="field"><label>Дата</label><input id="txDate" type="date"></div><div class="field"><label>Сумма, ₽</label><input id="txAmount" type="number" min="1" step="1" placeholder="2500"></div></div><div class="field"><label>Категория</label><select id="txCategory"></select></div><div class="field"><label>Комментарий</label><input id="txDescription" type="text" inputmode="text" placeholder="Например: продукты на неделю"></div><button class="btn" style="width:100%" onclick="saveManual()">Сохранить расход</button></div>
   <div id="smartForm" class="hide"><div class="field"><label>Напишите расходы обычным текстом</label><textarea id="smartText" rows="3" placeholder="Сегодня продукты 2500, бензин 3000, кредит 18000"></textarea></div><button class="btn" style="width:100%" onclick="parseText()">Разобрать запись</button><div id="smartPreview"></div><button id="saveParsed" class="btn hide" style="width:100%;margin-top:8px" onclick="saveParsed()">Подтвердить и сохранить</button><div class="foot">Перед сохранением проверьте предложенные категории, даты и суммы.</div></div>
  </section>
@@ -31,8 +99,15 @@
  <section class="card" style="margin-top:14px" id="yearSummary"><div class="section-title"><h3>Сводка расходов за год</h3><span>По месяцам</span></div><div class="filters"><select id="reportYearSelect" aria-label="Год сводки расходов" onchange="loadYearSummary()"></select></div><div id="yearReport" aria-live="polite"><div class="empty">Загрузка...</div></div></section>
  <section id="dailySection" class="card" style="margin-top:14px"><div class="section-title"><h3>Расходы по дням</h3><span id="dailyMonthLabel">Текущий месяц</span></div><div class="filters"><select id="dailyMonthSelect" aria-label="Выбрать месяц" onchange="loadDailyMonth()"></select><select id="dailyYearSelect" aria-label="Выбрать год" onchange="loadDailyMonth()"></select></div><div class="daily-wrap" id="dailyTable"><div class="empty">Загрузка...</div></div></section>
  <section class="card" style="margin-top:14px"><div class="section-title"><h3>На что уходят деньги</h3><span id="categoryMonthLabel">По выбранному месяцу</span></div><div class="filters"><select id="categoryMonthSelect" aria-label="Месяц диаграммы" onchange="loadCategoryMonth()"></select><select id="categoryYearSelect" aria-label="Год диаграммы" onchange="loadCategoryMonth()"></select></div><div id="categoryBars" class="bars"><div class="empty">Загрузка...</div></div></section>
- <section class="card" style="margin-top:14px"><div class="section-title"><h3>История расходов</h3><span id="historyCount">0 записей</span></div><div class="filters"><input id="search" type="text" inputmode="text" placeholder="Поиск по категории или комментарию" oninput="renderHistory()"><select id="categoryFilter" onchange="renderHistory()"><option value="all">Все категории</option></select></div><div id="history" class="list"><div class="empty">Загрузка...</div></div></section>
+ <section class="card" id="expenseHistory" style="margin-top:14px"><div class="section-title"><h3>История расходов</h3><span id="historyCount">0 записей</span></div><div class="filters"><input id="search" type="text" inputmode="text" placeholder="Поиск по категории или комментарию" oninput="renderHistory()"><select id="categoryFilter" onchange="renderHistory()"><option value="all">Все категории</option></select></div><div id="history" class="list"><div class="empty">Загрузка...</div></div></section>
  <section class="card" style="margin-top:14px"><div class="section-title"><h3>Категории расходов</h3><span>Можно добавлять свои</span></div><div class="category-list" id="categoryList"></div><div class="row" style="margin-top:12px"><div class="field"><label>Новая категория</label><input id="newCategory" type="text" inputmode="text" placeholder="Например: Подарки"></div><div class="field" style="justify-content:end"><button class="btn secondary" onclick="addCategory()">Добавить категорию</button></div></div></section>
+
+ <nav class="glass-nav" aria-label="Быстрая навигация по бюджету">
+ <a href="#expenseEntry"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>Добавить</span></a>
+ <a href="#yearSummary"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 19h16M6 16v-5m6 5V5m6 11V8"/></svg><span>Сводка</span></a>
+ <a href="#dailySection"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="15" rx="3"/><path d="M8 3v6m8-6v6M4 11h16"/></svg><span>Дни</span></a>
+ <a href="#expenseHistory"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 6h14M5 12h14M5 18h9"/><circle cx="19" cy="18" r="1"/></svg><span>История</span></a>
+ </nav>
  <div class="foot">Данные хранятся отдельно от бизнес-финансов в Cloudflare D1. Здесь учитываются только семейные расходы — без прибыли и бизнес-операций.</div>
 </div>
 <script>
